@@ -1,0 +1,16 @@
+# Virtual environments & IDE
+.venv/
+venv/
+.idea/
+__pycache__/
+.ipynb_checkpoints/
+
+# Temporary / intermediate files
+temp_shard.parquet
+data/common_crawl/temp_shard.parquet
+*.tmp
+
+# Large raw datasets > 50 MB (excluded for GitHub limits)
+greek_urls.csv
+data/common_crawl/greek_urls.csv
+data/crawler/crawl_out/results.jsonl

@@ -1,0 +1,43 @@
+# Starter seeds: well-linked Greek sites. One URL or domain per line.
+# Their outbound links feed the queue. Add your own lists here (e.g. CrUX country_gr export).
+# Government / public
+https://www.gov.gr
+https://www.kedke.gr
+# News
+https://www.ertnews.gr
+https://www.kathimerini.gr
+https://www.in.gr
+https://www.protothema.gr
+https://www.naftemporiki.gr
+https://www.skai.gr
+https://www.iefimerida.gr
+https://www.newsbomb.gr
+https://www.cnn.gr
+# Universities
+https://www.uoa.gr
+https://www.auth.gr
+https://www.ntua.gr
+https://www.upatras.gr
+# Shopping / directories
+https://www.skroutz.gr
+https://www.bestprice.gr
+https://www.vrisko.gr
+https://www.xo.gr
+# Tech, culture, tourism, sports
+https://www.insomnia.gr
+https://www.athinorama.gr
+https://www.visitgreece.gr
+https://www.gazzetta.gr
+https://monastery.gr
+https://www.cagesideseats.com
+https://www.visionofhumanity.org
+https://kenzly.com
+https://giortesyliko.weebly.com
+https://rera.gr
+https://www.gymkrits.website
+https://www.bruegel.org
+https://booknmatch.com
+https://patlakis.car.gr
+https://www.partstree.com
+https://oikosdevelopments.com
+https://billing.midjourney.com

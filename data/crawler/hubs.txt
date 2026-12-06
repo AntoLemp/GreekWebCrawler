@@ -1,0 +1,8 @@
+# Hub pages: crawled deeper (--hub-pages) only to collect the sites they link to.
+# Each hub stays inside its own section (the path of the URL below).
+# Curlie (old DMOZ) - Greece section, about 8,000 listed sites
+https://curlie.org/en/Regional/Europe/Greece/
+# Curlie - Greek-language section
+https://curlie.org/el/
+# National Documentation Centre - Greek public sector links
+https://archive.ekt.gr/en/links/
