@@ -7,12 +7,12 @@ A unified, reproducible pipeline to discover, verify, normalize, and evaluate Gr
 | Metric | Symbol | Value |
 | --- | --- | ---: |
 | Random Sample Seed | `seed` | `42` |
-| Crawled Unique Root Domains | `N` | **98,780** |
+| Crawled Unique Root Domains | `N` | **171,068** |
 | Random Sample Size | `n` | **300** |
-| Verified Passing Sample | `k` | **292** |
-| Sample Accuracy | `k / n` | **97.33%** (`0.9733`) |
-| Projected Really Greek Domains | `P = N × (k / n)` | **96,145.87** |
-| Final Assignment Score | `Score = (0.75 × N + 0.25 × P) × (k / n)` | **95,504.89** |
+| Verified Passing Sample | `k` | **296** |
+| Sample Accuracy | `k / n` | **98.67%** (`0.9867`) |
+| Projected Really Greek Domains | `P = N × (k / n)` | **168,787.09** |
+| Final Assignment Score | `Score = (0.75 × N + 0.25 × P) × (k / n)` | **168,224.47** |
 
 ---
 
@@ -39,8 +39,10 @@ GreekWeb/
     │   ├── domains.csv                    # 209,044 candidate domains
     │   ├── checkpoint_all_results.csv     # Resumable homepage evaluation log (209,044 rows)
     │   └── okay_domains_details.csv       # 111,222 verified Greek hostnames
-    ├── crux/                              # Pipeline B: Chrome CrUX database input (optional extension)
-    │   └── status_sites.csv               # 578,519 candidate domains from Chrome CrUX
+    ├── crux/                              # Pipeline B: Chrome CrUX database verification
+    │   ├── status_sites.csv               # 578,519 candidate domains from Chrome CrUX
+    │   ├── checkpoint_all_results_crux.csv # Complete homepage evaluation log (578,519 rows)
+    │   └── okay_domains_details_crux.csv  # 174,756 verified Greek hostnames
     ├── crawler/                           # Pipeline C: Focused multi-threaded seed & hub crawler
     │   ├── seeds.txt                      # 36 starter Greek seed URLs
     │   ├── hubs.txt                       # 3 directory hubs (Curlie Greece, Curlie /el/, EKT)
@@ -49,14 +51,14 @@ GreekWeb/
     │       ├── hubs_done.jsonl            # Hub crawl summaries
     │       └── frontier.txt               # Resumable frontier queue
     ├── final/                             # Stage D: Normalized unique root domains (one domain per line)
-    │   ├── greek_domains_final.txt        # Final N = 98,780 unique root domains
+    │   ├── greek_domains_final.txt        # Final N = 171,068 unique root domains
     │   └── greek_domains_final_metadata.csv
     └── sample/                            # Stage E: Reproducible random sample & live Section 1 texts
         ├── sample_results.csv             # Verification results for n = 300 sampled domains (seed = 42)
         └── sample_homepage_texts.jsonl    # Extracted visible homepage text for all 300 sampled domains
 ```
 
-> **Note on Large Raw Logs**: Local intermediate files exceeding 50 MB (`greek_urls.csv` at 1.92 GB and `data/crawler/crawl_out/results.jsonl` at 61 MB) are listed in `.gitignore` so the repository stays lightweight on GitHub.
+> **Note on Large Raw Logs**: Local intermediate files exceeding 50 MB (`data/common_crawl/greek_urls.csv` at 1.92 GB and `data/crawler/crawl_out/results.jsonl` at 61 MB) are listed in `.gitignore` so the repository stays lightweight on GitHub.
 
 ---
 
@@ -65,16 +67,22 @@ GreekWeb/
 1. **Common Crawl & Certificate Transparency Discovery (Pipeline A)**:
    - Queried **300** `CC-MAIN-2026-47` WARC Parquet index shards using DuckDB (`fetch_status = 200` and `.gr`/`.ελ` TLD or `ell`/`grc` content languages) and merged with `crt.sh` Certificate Transparency logs (`%.gr`, `%.xn--qxam`, `%.cy`).
    - Probed **372,262** candidate hostnames asynchronously, identifying **209,044** live hosts containing Greek text.
-2. **Homepage Greek Verification (Pipeline B)**:
+2. **Homepage Greek Verification (Pipeline B — Common Crawl & Chrome CrUX)**:
    - Checked DNS resolution (`A`/`AAAA` + OS fallback) and downloaded each candidate's homepage to strip `<script>`, `<style>`, and `<noscript>`, extract letter-only words, and check Unicode Greek ranges (`U+0370–03FF` and `U+1F00–1FFF`).
-   - **Link-Count Filter Note**: Our batch homepage checker required `total_words > 15`, `link_count >= 1`, and `greek_share >= 0.50`, yielding **111,222** hostnames (**108,888** of which also satisfy the stricter `link_count >= 3` threshold used in the crawler, a difference of **2,334** hostnames). Under Section 1 of the assignment, any non-blank (`>= 1` word) homepage with `>= 50%` Greek share qualifies.
-   - The same reusable checker supports Chrome CrUX candidates (`data/crux/status_sites.csv`), and any `data/crux/okay_domains_details_crux.csv` output placed in `data/crux/` is automatically merged when re-running the notebook.
+   - **Link-Count Filter Note (`>= 1` vs. `>= 3` links)**: Our batch homepage checker required `total_words > 15`, `link_count >= 1`, and `greek_share >= 0.50`:
+     - **Common Crawl** (`209,044` checked): **111,222** (`>= 1` link) vs. **108,888** (`>= 3` links) — a difference of **2,334** hostnames.
+     - **Chrome CrUX** (`578,519` checked): **174,756** (`>= 1` link) vs. **170,517** (`>= 3` links) — a difference of **4,239** hostnames.
+     - Under Section 1 of the assignment, any non-blank (`>= 1` word) homepage with `>= 50%` Greek share qualifies, so all verified `OK_GREEK` domains remain eligible.
 3. **Focused Seed & Hub Crawler (Pipeline C)**:
    - Crawled outward from **36** starter seeds (`seeds.txt`) and **3** Greek directory hubs (`hubs.txt`), respecting `robots.txt` and per-host politeness, probing **170,363** sites and accepting **67,099** hostnames (`65,298` native Greek + `1,801` Greek `/el/` versions).
 4. **Root-Domain Normalization & Deduplication (Stage D)**:
-   - Applied offline `tldextract` to strip `www.` and all subdomains, remove bare IP addresses, and retain only registered root domains whose own root homepage (`ext.subdomain in ("", "www")`, `match == "main"`) was verified Greek (`95,702` from Common Crawl + `21,731` from Crawler -> **98,780** unique root domains: `77,067` CC-only, `9,326` Crawler-only, `12,387` overlap).
+   - Applied offline `tldextract` to strip `www.` and all subdomains, remove bare IP addresses, and retain only registered root domains whose own root homepage (`ext.subdomain in ("", "www")`, `match == "main"`) was verified Greek:
+     - **Common Crawl**: `89,454` unique root domains (`30,561` CC-only)
+     - **Chrome CrUX**: `134,580` unique root domains (`72,288` CrUX-only)
+     - **Focused Crawler**: `21,713` unique root domains (`3,072` Crawler-only)
+     - **Multi-Source Overlap**: `65,147` in 2+ sources (`9,532` in all 3) -> **171,068** total unique root domains (`N`).
 5. **Reproducible Sampling & Live Verification (Stage E)**:
-   - Sampled `n = 300` domains using `random.Random(42).sample(final_domains, 300)`, checked `robots.txt` and live homepages at `<= 1 request/sec` per domain, saved all extracted homepage visible texts to `data/sample/sample_homepage_texts.jsonl`, and verified **292 / 300** (`97.33%`) passing Section 1 rules.
+   - Sampled `n = 300` domains using `random.Random(42).sample(final_domains, 300)`, checked `robots.txt` and live homepages at `<= 1 request/sec` per domain, saved all extracted homepage visible texts to `data/sample/sample_homepage_texts.jsonl`, and verified **296 / 300** (`98.67%`) passing Section 1 rules.
 
 ---
 
@@ -96,5 +104,4 @@ GreekWeb/
    ```bash
    pip install -r requirements.txt
    ```
-2. Open and run `Greek_Website_Crawl.ipynb` (cells default to loading cached crawl/checker artifacts via `RUN_* = False` toggles so normalization, sampling, and plotting run in under a minute; set any `RUN_*` toggle to `True` to resume/re-crawl from scratch).
-3. **Updating with Chrome CrUX results**: Place `okay_domains_details_crux.csv` inside `data/crux/` (or set `RUN_CRUX_HOMEPAGE_CHECKER = True` in Section 2) and re-run Sections 4–6 to automatically merge CrUX domains into `data/final/greek_domains_final.txt` and recompute `N`, `P`, and `Score`.
+2. Open and run `Greek_Website_Crawl.ipynb` (cells default to loading cached crawl/checker artifacts via `RUN_* = False` toggles so normalization, sampling, and plotting run cleanly; set any `RUN_*` toggle to `True` to resume or re-crawl from scratch).
