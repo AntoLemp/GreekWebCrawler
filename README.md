@@ -6,13 +6,13 @@ A unified, reproducible pipeline to discover, verify, normalize, and evaluate Gr
 
 | Metric | Symbol | Value |
 | --- | --- | ---: |
-| Random Sample Seed | `seed` | `42` |
+| Random Sample Seed | `seed` | `27` |
 | Crawled Unique Root Domains | `N` | **171,068** |
 | Random Sample Size | `n` | **300** |
-| Verified Passing Sample | `k` | **296** |
-| Sample Accuracy | `k / n` | **98.67%** (`0.9867`) |
-| Projected Really Greek Domains | `P = N × (k / n)` | **168,787.09** |
-| Final Assignment Score | `Score = (0.75 × N + 0.25 × P) × (k / n)` | **168,224.47** |
+| Verified Passing Sample | `k` | **293** |
+| Sample Accuracy | `k / n` | **97.67%** (`0.9767`) |
+| Projected Really Greek Domains | `P = N × (k / n)` | **167,076.41** |
+| Final Assignment Score | `Score = (0.75 × N + 0.25 × P) × (k / n)` | **166,101.80** |
 
 ---
 
@@ -57,7 +57,7 @@ GreekWeb/
     │   ├── greek_domains_final.txt        # Final N = 171,068 unique root domains
     │   └── greek_domains_final_metadata.csv
     └── sample/                            # Stage E: Reproducible random sample & live Section 1 texts
-        ├── sample_results.csv             # Verification results for n = 300 sampled domains (seed = 42)
+        ├── sample_results.csv             # Verification results for n = 300 sampled domains (seed = 27)
         └── sample_homepage_texts.jsonl    # Extracted visible homepage text for all 300 sampled domains
 ```
 
@@ -87,7 +87,7 @@ GreekWeb/
      - **Focused Crawler**: `21,713` unique root domains (`3,072` Crawler-only)
      - **Multi-Source Overlap**: `65,147` in 2+ sources (`9,532` in all 3) -> **171,068** total unique root domains (`N`).
 5. **Reproducible Sampling & Live Verification (Stage E)**:
-   - Sampled `n = 300` domains using `random.Random(42).sample(final_domains, 300)`, checked `robots.txt` and live homepages at `<= 1 request/sec` per domain, saved all extracted homepage visible texts to `data/sample/sample_homepage_texts.jsonl`, and verified **296 / 300** (`98.67%`) passing Section 1 rules.
+   - Sampled `n = 300` domains using `random.Random(27).sample(final_domains, 300)`, checked `robots.txt` and live homepages at `<= 1 request/sec` per domain, saved all extracted homepage visible texts to `data/sample/sample_homepage_texts.jsonl`, and verified **293 / 300** (`97.67%`) passing Section 1 rules.
 
 ---
 
@@ -97,7 +97,7 @@ GreekWeb/
 | :---: | :---: |
 | ![Pipeline Yield](figures/fig1_pipeline_yield.png) | ![TLD Distribution](figures/fig2_tld_distribution.png) |
 
-| Homepage Greek Word Share Distribution | Live Sample Verification (`n = 300`, `seed = 42`) |
+| Homepage Greek Word Share Distribution | Live Sample Verification (`n = 300`, `seed = 27`) |
 | :---: | :---: |
 | ![Greek Share Distribution](figures/fig3_greek_share_distribution.png) | ![Sample Verification](figures/fig4_sample_verification.png) |
 
